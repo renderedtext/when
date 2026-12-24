@@ -19,7 +19,7 @@ defmodule When.MixProject do
 
   defp deps do
     [
-      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7", only: [:dev], runtime: false},
       {:junit_formatter, "~> 3.1", only: [:test]},
       {:poison, "~> 6.0"}
     ]
