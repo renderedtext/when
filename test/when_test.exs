@@ -102,6 +102,49 @@ defmodule When.Test do
     assert {:ok, false} = When.evaluate("pull_request !~ '.*'", params)
   end
 
+  @matching_patterns [
+    {"master", "^master$"},
+    {"hotfix/login", "^(main|hotfix/.*)$"},
+    {"release-1.6", "^release-\\d+\\.\\d+$"},
+    {"feature/a-b_c", "^feature/[\\w-]+$"},
+    {"feature/a.b", "^feature/[\\w.-]+$"},
+    {"v1.2.3-rc.1", "^v\\d+\\.\\d+\\.\\d+(-rc\\.\\d+)?$"},
+    {"MAIN", "(?i)^main$"},
+    {"aaa", "^a{1,3}$"},
+    {"feature/a", "feature/*"},
+    {"staging", "^(?!dependabot).*"},
+    {"job_1", "^[[:alpha:]]+_[[:digit:]]$"}
+  ]
+
+  @not_matching_patterns [
+    {"my-master", "^master$"},
+    {"release-x", "^release-\\d+"},
+    {"feature/a b", "^feature/[\\w-]+$"},
+    {"main", "^MAIN$"},
+    {"aaaa", "^a{1,3}$"},
+    {"dependabot/npm", "^(?!dependabot).*"}
+  ]
+
+  test "patterns match the same on every supported OTP" do
+    for {branch, pattern} <- @matching_patterns do
+      params = %{"branch" => branch}
+      assert {pattern, {:ok, true}} == {pattern, When.evaluate("branch =~ '#{pattern}'", params)}
+      assert {pattern, {:ok, false}} == {pattern, When.evaluate("branch !~ '#{pattern}'", params)}
+    end
+
+    for {branch, pattern} <- @not_matching_patterns do
+      params = %{"branch" => branch}
+      assert {pattern, {:ok, false}} == {pattern, When.evaluate("branch =~ '#{pattern}'", params)}
+      assert {pattern, {:ok, true}} == {pattern, When.evaluate("branch !~ '#{pattern}'", params)}
+    end
+  end
+
+  test "a pattern that does not compile raises" do
+    assert_raise Regex.CompileError, fn ->
+      When.evaluate("branch =~ '('", %{"branch" => "master"})
+    end
+  end
+
   @invalid_strings_parser [
     "(true and false) = 'master'",
     "'master' != (true and false)",
