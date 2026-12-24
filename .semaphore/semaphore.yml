@@ -3,7 +3,7 @@ name: Build & Test
 agent:
   machine:
     type: e2-standard-2
-    os_image: ubuntu2004
+    os_image: ubuntu2204
 auto_cancel:
   running:
     when: 'true'
@@ -48,6 +48,22 @@ blocks:
           commands:
             - make test.setup
             - make test
+
+        - name: 🧪 Unit Test - Erlang 28 and 29
+          matrix:
+            - env_var: ERLANG_VERSION
+              values: [ "28", "29"]
+            - env_var: ELIXIR_VERSION
+              values: [ "1.20.5"]
+          commands:
+            - make test.setup
+            - make test
+
+        # The official Elixir images have no Elixir 1.11 with Erlang 24, which
+        # plumber runs on, so use the image plumber is built from.
+        - name: 🧪 Unit Test - Erlang 24, Elixir 1.11
+          commands:
+            - docker run --rm -v "$PWD":/app -w /app -e CI=true -e MIX_ENV=test -e ELIXIR_VERSION=1.11 hexpm/elixir:1.11.4-erlang-24.3.4.13-ubuntu-jammy-20230126 sh -c "mix local.hex --force && mix local.rebar --force && mkdir -p out && mix do deps.get, test"
 
         - name: 🧪 Escript Binary Test
           matrix:

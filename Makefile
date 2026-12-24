@@ -46,6 +46,7 @@ format: ELIXIR_VERSION=1.16.3
 format: build
 	docker run --rm $(VOLUME_BIND) $(CONTAINER_ENV_VARS) $(IMAGE):$(IMAGE_TAG) mix do format $(DRY_RUN), app.config --warnings-as-errors
 
+credo: MIX_ENV=dev
 credo: ERLANG_VERSION=26
 credo: ELIXIR_VERSION=1.16.3
 credo: build
